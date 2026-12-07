@@ -1,29 +1,44 @@
 {
   lib,
+  aws-lc,
+  clang,
+  cmake,
   fetchFromGitHub,
+  gitMinimal,
   openssl,
   pkg-config,
   rustPlatform,
+  zstd,
 }:
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "proxelar";
-  version = "0.4.7";
+  version = "0.8.0";
+
+  __structuredAttrs = true;
 
   src = fetchFromGitHub {
     owner = "emanuele-em";
     repo = "proxelar";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-Mr7jdUK/5XMhcu6DgJHUKkdGbqNptf83I3663y/MhMo=";
+    hash = "sha256-DDJKHYAUY1cpgPuHLbdrcR9iuln1Ph3a6jLuzXn0jSM=";
   };
 
-  cargoHash = "sha256-8iCB6Vs3W6HcAjyL29WfciXT/OU56moPX13RYzGSLl0=";
+  cargoHash = "sha256-FbUCJd1M4BhQszcjuQZK5Xew9R2q55jJXvFosTOMv9o=";
 
-  __structuredAttrs = true;
+  nativeBuildInputs = [
+    clang
+    cmake
+    gitMinimal
+    pkg-config
+    rustPlatform.bindgenHook
+  ];
 
-  nativeBuildInputs = [ pkg-config ];
-
-  buildInputs = [ openssl ];
+  buildInputs = [
+    aws-lc
+    openssl
+    zstd
+  ];
 
   env = {
     OPENSSL_NO_VENDOR = true;

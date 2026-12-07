@@ -11,11 +11,12 @@
   python-dateutil,
   pythonOlder,
   setuptools,
+  yarl,
 }:
 
 buildPythonPackage (finalAttrs: {
   pname = "aiopnsense";
-  version = "1.0.8";
+  version = "1.6.2";
   pyproject = true;
 
   disabled = pythonOlder "3.14";
@@ -24,7 +25,7 @@ buildPythonPackage (finalAttrs: {
     owner = "Snuffy2";
     repo = "aiopnsense";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-pJVYbf81/vZRi5elhNhiscXrEqDRLiIrik8N9GcR6yQ=";
+    hash = "sha256-ZXmb4hjrqNHeqYAFhVGgzd1s1MvUQ7vDsZf+Ecr5Jxg=";
   };
 
   build-system = [ setuptools ];
@@ -33,6 +34,7 @@ buildPythonPackage (finalAttrs: {
     aiohttp
     awesomeversion
     python-dateutil
+    yarl
   ];
 
   nativeCheckInputs = [
@@ -44,6 +46,11 @@ buildPythonPackage (finalAttrs: {
   ];
 
   pythonImportsCheck = [ "aiopnsense" ];
+
+  disabledTestPaths = [
+    # Tests dependabot
+    "tests/test_dependabot_auto_merge.py"
+  ];
 
   meta = {
     description = "Async Python client library for OPNsense";

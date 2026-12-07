@@ -1,7 +1,7 @@
 {
   lib,
   stdenv,
-  substitute,
+  replaceVars,
   fetchFromGitHub,
 }:
 
@@ -18,13 +18,8 @@ stdenv.mkDerivation (finalAttrs: {
   };
 
   patches = [
-    (substitute {
-      src = ./libamplsolver-sharedlib.patch;
-      substitutions = [
-        "--replace"
-        "@sharedlibext@"
-        "${stdenv.hostPlatform.extensions.sharedLibrary}"
-      ];
+    (replaceVars ./libamplsolver-sharedlib.patch {
+      sharedlibext = stdenv.hostPlatform.extensions.sharedLibrary;
     })
   ];
 
@@ -60,7 +55,7 @@ stdenv.mkDerivation (finalAttrs: {
   meta = {
     description = "Library of routines that help solvers work with AMPL";
     homepage = "https://ampl.com/netlib/ampl/";
-    license = [ lib.licenses.mit ];
+    license = lib.licenses.mit;
     platforms = lib.platforms.unix;
     maintainers = with lib.maintainers; [ aanderse ];
     # generates header at compile time

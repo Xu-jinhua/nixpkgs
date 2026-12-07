@@ -7,6 +7,8 @@
   rustc,
   cargo,
   milksnake,
+  pkg-config,
+  zstd,
   cffi,
   pytestCheckHook,
   nix-update-script,
@@ -14,7 +16,7 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "symbolic";
-  version = "13.7.0";
+  version = "13.9.0";
   pyproject = true;
 
   src = fetchFromGitHub {
@@ -23,12 +25,12 @@ buildPythonPackage (finalAttrs: {
     tag = finalAttrs.version;
     # the `py` directory is not included in the tarball, so we fetch the source via git instead
     forceFetchGit = true;
-    hash = "sha256-YKq9fsFdv4uZa5FhK1CLeBo20AEJZ5mNgAY1HPH/abA=";
+    hash = "sha256-o7LqQb+tWpAl+W5sHI51tfd2FEZOpPPgChIpkXjM1D8=";
   };
 
   cargoDeps = rustPlatform.fetchCargoVendor {
     inherit (finalAttrs) pname version src;
-    hash = "sha256-2Cz1J5YDsF9/tEPmBiYtaSIUPAyAiQh82a9DHjy2fxQ=";
+    hash = "sha256-q2+eJufBBzPJEgVqmUagXSU9fQPHQv4jfyCVgHJLBsk=";
   };
 
   nativeBuildInputs = [
@@ -37,6 +39,11 @@ buildPythonPackage (finalAttrs: {
     rustc
     cargo
     milksnake
+    pkg-config
+  ];
+
+  buildInputs = [
+    zstd
   ];
 
   dependencies = [ cffi ];
@@ -62,6 +69,6 @@ buildPythonPackage (finalAttrs: {
     homepage = "https://github.com/getsentry/symbolic";
     changelog = "https://github.com/getsentry/symbolic/blob/${finalAttrs.src.tag}/CHANGELOG.md";
     license = lib.licenses.mit;
-    maintainers = with lib.maintainers; [ defelo ];
+    maintainers = [ ];
   };
 })

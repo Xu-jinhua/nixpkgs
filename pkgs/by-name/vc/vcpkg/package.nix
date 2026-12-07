@@ -9,13 +9,13 @@
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "vcpkg";
-  version = "2026.06.01";
+  version = "2026.10.16";
 
   src = fetchFromGitHub {
     owner = "microsoft";
     repo = "vcpkg";
     tag = finalAttrs.version;
-    hash = "sha256-hb3kFRe/14pO0IUyQNpmV2tEgP0hCcRx5KcbY49MPio=";
+    hash = "sha256-E8mVKVEZAxxmgnT3SSVyW2n8U2MjFQKNT2kPTewx/CM=";
     leaveDotGit = true;
     postFetch = ''
       cd "$out"

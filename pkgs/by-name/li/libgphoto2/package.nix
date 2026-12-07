@@ -4,12 +4,12 @@
   fetchFromGitHub,
   buildPackages,
   autoreconfHook,
+  bashNonInteractive,
   pkg-config,
   gettext,
   libusb1,
   libtool,
   libexif,
-  libgphoto2,
   libjpeg,
   curl,
   libxml2,
@@ -29,14 +29,17 @@ stdenv.mkDerivation rec {
 
   depsBuildBuild = [ pkg-config ];
 
+  strictDeps = true;
+
   nativeBuildInputs = [
     autoreconfHook
-    gettext
     libtool
     pkg-config
   ];
 
   buildInputs = [
+    bashNonInteractive # Shebangs of gphoto2-config, gphoto2-port-config, check-ptp-camera
+    gettext
     libjpeg
     libtool # for libltdl
     libusb1

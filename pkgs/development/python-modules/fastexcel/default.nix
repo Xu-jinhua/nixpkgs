@@ -20,20 +20,19 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "fastexcel";
-  version = "0.20.2";
+  version = "0.22.0";
   pyproject = true;
-  __structuredAttrs = true;
 
   src = fetchFromGitHub {
     owner = "ToucanToco";
     repo = "fastexcel";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-lceUFw9+FsEoCWSNieCYGJW+pCqCpfthEAFCfXKdpj0=";
+    hash = "sha256-MXr+4KJ9rhoVrborCfPjc1IG1br3xTK8BDiotKjZhts=";
   };
 
   cargoDeps = rustPlatform.fetchCargoVendor {
     inherit (finalAttrs) pname version src;
-    hash = "sha256-04jqysfab+mEir1f2kc15DCdueu1h+HS4FOIol4sBZY=";
+    hash = "sha256-IS2fJbSPrQwTz8yh4y4Vr3+4mnx4KvXBaMHxeLtvXPk=";
   };
 
   nativeBuildInputs = [

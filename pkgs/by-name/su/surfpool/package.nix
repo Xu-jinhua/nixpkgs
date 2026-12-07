@@ -6,6 +6,8 @@
   pkg-config,
   versionCheckHook,
   openssl,
+  sqlite,
+  zstd,
 }:
 
 let
@@ -18,18 +20,18 @@ in
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "surfpool-cli";
-  version = "1.4.0";
+  version = "1.9.0";
   __structuredAttrs = true;
 
   src = fetchFromGitHub {
     owner = "solana-foundation";
     repo = "surfpool";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-6sE1YILQIrqtDzrNtc8ApGWESHurTEmUP7FE9IDBQ60=";
+    hash = "sha256-SQcEgvs/IOwlFLQ3nu0Dq9DHVZP/4/U8YgBN8RM7Evg=";
     fetchSubmodules = true;
   };
 
-  cargoHash = "sha256-nkeOO6Ix5FwhIT6M/LU8HwU00qOfAK43ELkBCK/KhEo=";
+  cargoHash = "sha256-63B2QnKQkGVZO3Yv7Or560osegyg1Ofrw8eQjANgwTA=";
 
   env = {
     RUSTFLAGS = "-Aunused";
@@ -39,7 +41,14 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   nativeBuildInputs = [ pkg-config ];
 
-  buildInputs = [ openssl ];
+  buildInputs = [
+    openssl
+    sqlite
+    zstd
+  ];
+
+  # The CLI integration tests spawn surfpool and bind loopback ports.
+  __darwinAllowLocalNetworking = true;
 
   doInstallCheck = true;
 

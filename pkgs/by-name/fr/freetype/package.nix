@@ -42,14 +42,10 @@ stdenv.mkDerivation (finalAttrs: {
   pname = "freetype";
   version = "2.14.3";
 
-  src =
-    let
-      inherit (finalAttrs) pname version;
-    in
-    fetchurl {
-      url = "mirror://savannah/freetype/freetype-${version}.tar.xz";
-      sha256 = "sha256-NrxPHMQTM1No7mVsQq/KZcWjmH6HaMwozxG6d154Wl8=";
-    };
+  src = fetchurl {
+    url = "mirror://savannah/freetype/freetype-${finalAttrs.version}.tar.xz";
+    hash = "sha256-NrxPHMQTM1No7mVsQq/KZcWjmH6HaMwozxG6d154Wl8=";
+  };
 
   propagatedBuildInputs = [
     zlib
@@ -67,6 +63,8 @@ stdenv.mkDerivation (finalAttrs: {
   ++ lib.optional (!stdenv.hostPlatform.isWindows) makeWrapper
   # FreeType requires GNU Make, which is not part of stdenv on FreeBSD.
   ++ lib.optional (!stdenv.hostPlatform.isLinux) gnumake;
+
+  strictDeps = true;
 
   patches = [
     ./enable-table-validation.patch
@@ -148,7 +146,7 @@ stdenv.mkDerivation (finalAttrs: {
 
   doCheck = true;
 
-  # pkgsCross.mingwW64.pkg-config doesn't build
+  # pkgsCross.mingw-msvcrt-x86_64.pkg-config doesn't build
   # makeWrapper doesn't cross-compile to windows #120726
   postInstall = ''
     substituteInPlace $dev/bin/freetype-config \
@@ -178,6 +176,8 @@ stdenv.mkDerivation (finalAttrs: {
     inherit (qt5) qtbase;
     pkg-config = testers.testMetaPkgConfig finalAttrs.finalPackage;
   };
+
+  __structuredAttrs = true;
 
   meta = {
     description = "Font rendering engine";

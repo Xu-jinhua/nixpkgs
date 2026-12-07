@@ -1,13 +1,10 @@
 {
-  lib,
   stdenv,
   pnpm,
   pnpmConfigHook,
   fetchPnpmDeps,
   rustPlatform,
   pkg-config,
-  bzip2,
-  zstd,
   ironcalc,
   nodejs,
   cargo,
@@ -29,8 +26,8 @@ stdenv.mkDerivation {
   pnpmDeps = fetchPnpmDeps {
     inherit (ironcalc) src;
     pname = "ironcalc-nodejs";
-    hash = "sha256-q0PTXKAX0mhrMKMnFzV65YU948lh+/rGn9ttWzBfdNc=";
-    fetcherVersion = 3;
+    hash = "sha256-qs+oGYjuCzLttjEQmWD4SLdSbWy+G7MCGSWre0m43oA=";
+    fetcherVersion = 5;
     preInstall = ''
       cd bindings/nodejs
     '';

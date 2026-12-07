@@ -37,7 +37,6 @@ with lib.maintainers;
   # keep-sorted start case=no numeric=no block=yes newline_separated=yes
   acme = {
     members = [
-      aanderse
       arianvp
       emily
       m1cr0man
@@ -91,6 +90,10 @@ with lib.maintainers;
     shortName = "Blockchains";
   };
 
+  boot-security = {
+    github = "boot-security";
+  };
+
   budgie = {
     members = [
       bobby285271
@@ -104,7 +107,6 @@ with lib.maintainers;
     members = [
       lopsided98
       mic92
-      zowoq
     ];
     scope = "Maintain Buildbot CI framework";
     shortName = "Buildbot";
@@ -180,15 +182,6 @@ with lib.maintainers;
     github = "cuda-maintainers";
   };
 
-  danklinux = {
-    members = [
-      luckshiba
-      marcusramberg
-    ];
-    scope = "Maintain DankMaterialShell and related packages and modules from Dank Linux.";
-    shortName = "Dank Linux";
-  };
-
   darwin = {
     github = "darwin-core";
     enableFeatureFreezePing = true;
@@ -228,6 +221,16 @@ with lib.maintainers;
     ];
     scope = "Maintainers of the .NET build tools and packages";
     shortName = "dotnet";
+  };
+
+  duxlabs = {
+    members = [
+      luckshiba
+      marcusramberg
+      MishowHD
+    ];
+    scope = "Maintain Dux Shell and related packages and modules from Dux Labs.";
+    shortName = "Dux Labs";
   };
 
   electron = {
@@ -288,6 +291,10 @@ with lib.maintainers;
     github = "freedesktop";
   };
 
+  gaming = {
+    github = "gaming";
+  };
+
   gcc = {
     members = [
       vcunat
@@ -321,13 +328,7 @@ with lib.maintainers;
   };
 
   gnome-circle = {
-    members = [
-      aleksana
-      getchoo
-      michaelgrahamevans
-    ];
-    scope = "Maintain GNOME Circle applications.";
-    shortName = "GNOME Circle";
+    github = "gnome-circle";
   };
 
   golang = {
@@ -378,7 +379,6 @@ with lib.maintainers;
 
   jetbrains = {
     members = [
-      leona
       theCapypara
       jamesward
     ];
@@ -402,6 +402,7 @@ with lib.maintainers;
       GaetanLepage
       natsukium
       thomasjm
+      haansn08
     ];
     scope = "Maintain Jupyter and related packages.";
     shortName = "Jupyter";
@@ -430,7 +431,7 @@ with lib.maintainers;
 
   libretro = {
     members = [
-      aanderse
+      iedame
       igorcafe
       thiagokokada
     ];
@@ -519,7 +520,6 @@ with lib.maintainers;
     members = [
       alejandrosame
       aleksi
-      artturin
       emilytrau
       ericson2314
       jk
@@ -551,6 +551,7 @@ with lib.maintainers;
       dotlambda
       ma27
       provokateurin
+      staticdev
     ];
     scope = "Maintain Nextcloud, its tests and the integration of applications.";
     shortName = "Nextcloud";
@@ -598,9 +599,7 @@ with lib.maintainers;
   };
 
   node = {
-    members = [ winter ];
-    scope = "Maintain Node.js runtimes and build tooling.";
-    shortName = "Node.js";
+    github = "node";
     enableFeatureFreezePing = true;
   };
 
@@ -654,6 +653,16 @@ with lib.maintainers;
     enableFeatureFreezePing = true;
   };
 
+  pulumi = {
+    scope = "Maintains the Pulumi IaC tool and its language-specific SDKs";
+    shortName = "Pulumi";
+    members = [
+      nicoo
+      tie
+      untio11
+    ];
+  };
+
   python = {
     members = [
       hexa
@@ -700,7 +709,6 @@ with lib.maintainers;
 
   sage = {
     members = [
-      timokau
       raskin
       collares
     ];
@@ -715,6 +723,15 @@ with lib.maintainers;
 
   security-review = {
     github = "security-review";
+  };
+
+  stardust-xr = {
+    members = [
+      pandapip1
+      technobaboo
+    ];
+    scope = "Maintain Stardust XR packages";
+    shortName = "StardustXR";
   };
 
   stdenv = {
@@ -734,17 +751,22 @@ with lib.maintainers;
 
   swift = {
     members = [
-      dduan
+      reckenrode
       samasaur
       stephank
     ];
     scope = "Maintain Swift compiler suite for NixOS.";
     shortName = "Swift";
+    enableFeatureFreezePing = true;
   };
 
   systemd = {
     github = "systemd";
     enableFeatureFreezePing = true;
+  };
+
+  tenstorrent = {
+    github = "tenstorrent";
   };
 
   test-driver = {

@@ -14,18 +14,18 @@
   pipewire,
   pkg-config,
   wrapGAppsHook4,
+  librsvg,
 }:
-
 python3Packages.buildPythonApplication (finalAttrs: {
   pname = "cobang";
-  version = "2.5.2";
+  version = "2.13.0";
   pyproject = false; # Built with meson
 
   src = fetchFromGitHub {
     owner = "hongquan";
     repo = "CoBang";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-q28pSvEqWy56qNh7aE05PB6l3Hpu7eazz52REmQDYhY=";
+    hash = "sha256-bjBuwCj7ws+VRBTGD7tE4Z8z82v/KwMtvewC8mfuG9s=";
   };
 
   nativeBuildInputs = [
@@ -37,6 +37,7 @@ python3Packages.buildPythonApplication (finalAttrs: {
     ninja
     pkg-config
     wrapGAppsHook4
+    librsvg
   ];
 
   buildInputs = [
@@ -57,7 +58,7 @@ python3Packages.buildPythonApplication (finalAttrs: {
     gst-python
     pillow
     pygobject3
-    python-zbar
+    zbar
     qrcode
     typing-extensions
   ];

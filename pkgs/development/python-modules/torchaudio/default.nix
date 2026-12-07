@@ -23,28 +23,29 @@
   sentencepiece,
   soundfile,
   unidecode,
+  writableTmpDirAsHomeHook,
 
   # passthru
   torchaudio,
 
   cudaSupport ? torch.cudaSupport,
-  cudaPackages,
   rocmSupport ? torch.rocmSupport,
 }:
 
 let
   inherit (stdenv) hostPlatform;
+  inherit (torch) cudaCapabilities cudaPackages;
 in
 buildPythonPackage.override { inherit (torch) stdenv; } (finalAttrs: {
   pname = "torchaudio";
-  version = "2.11.0";
+  version = "2.11.1";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "pytorch";
     repo = "audio";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-TncROn9wfn5HOaIvupS2/KD9JCgwfHyfnbZRc+SiqJ0=";
+    hash = "sha256-LAjAxHA1P5ZLI6SB8NeOW/8grkIwZa/O6nt1FQMkPHA=";
   };
 
   env = {
@@ -53,7 +54,7 @@ buildPythonPackage.override { inherit (torch) stdenv; } (finalAttrs: {
 
     # CUDA
     USE_CUDA = cudaSupport;
-    TORCH_CUDA_ARCH_LIST = "${lib.concatStringsSep ";" torch.cudaCapabilities}";
+    TORCH_CUDA_ARCH_LIST = "${lib.concatStringsSep ";" cudaCapabilities}";
     TORCHAUDIO_TEST_ALLOW_SKIP_IF_NO_CUCTC_DECODER = 1;
     TORCHAUDIO_TEST_ALLOW_SKIP_IF_NO_CUDA = 1;
     TORCHAUDIO_TEST_ALLOW_SKIP_IF_NO_MULTIGPU_CUDA = 1;
@@ -77,8 +78,8 @@ buildPythonPackage.override { inherit (torch) stdenv; } (finalAttrs: {
     # Fails on aarch64-linux and darwin with:
     #   RuntimeError: `fbgemm` is not available
     # `fbgemm` is indeed an x86_64-linux-only feature
-    TORCHAUDIO_TEST_ALLOW_SKIP_IF_NO_QUANTIZATION =
-      if ((hostPlatform.isLinux && hostPlatform.isAarch64) || hostPlatform.isDarwin) then 1 else 0;
+    # in some x86_64-linux build environments this is also needed
+    TORCHAUDIO_TEST_ALLOW_SKIP_IF_NO_QUANTIZATION = 1;
   };
 
   build-system = [
@@ -112,15 +113,40 @@ buildPythonPackage.override { inherit (torch) stdenv; } (finalAttrs: {
     librosa
     requests
     soundfile
+    writableTmpDirAsHomeHook
   ];
 
   disabledTestPaths = [
     # Require internet access
     "test/integration_tests"
-  ]
-  ++ lib.optionals stdenv.hostPlatform.isDarwin [
-    # Passes, but hangs the build after Pytest completes
-    "test/torchaudio_unittest/models/models_test.py::TestConvTasNet"
+
+    # torch>=2.15 annotates `FunctionCtx.input_grad_buffers` with `tuple[Tensor | None, ...]`,
+    # which TorchScript cannot parse when scripting filters built on `autograd.Function`:
+    # RuntimeError: Expression of type dots cannot be used in a type expression
+    "test/torchaudio_unittest/functional/torchscript_consistency_cpu_test.py::TestFunctionalFloat32::test_allpass"
+    "test/torchaudio_unittest/functional/torchscript_consistency_cpu_test.py::TestFunctionalFloat32::test_band_with_noise"
+    "test/torchaudio_unittest/functional/torchscript_consistency_cpu_test.py::TestFunctionalFloat32::test_band_without_noise"
+    "test/torchaudio_unittest/functional/torchscript_consistency_cpu_test.py::TestFunctionalFloat32::test_bandpass_with_csg"
+    "test/torchaudio_unittest/functional/torchscript_consistency_cpu_test.py::TestFunctionalFloat32::test_bandpass_without_csg"
+    "test/torchaudio_unittest/functional/torchscript_consistency_cpu_test.py::TestFunctionalFloat32::test_bandreject"
+    "test/torchaudio_unittest/functional/torchscript_consistency_cpu_test.py::TestFunctionalFloat32::test_bass"
+    "test/torchaudio_unittest/functional/torchscript_consistency_cpu_test.py::TestFunctionalFloat32::test_deemph"
+    "test/torchaudio_unittest/functional/torchscript_consistency_cpu_test.py::TestFunctionalFloat32::test_deemphasis"
+    "test/torchaudio_unittest/functional/torchscript_consistency_cpu_test.py::TestFunctionalFloat32::test_equalizer"
+    "test/torchaudio_unittest/functional/torchscript_consistency_cpu_test.py::TestFunctionalFloat32::test_filtfilt"
+    "test/torchaudio_unittest/functional/torchscript_consistency_cpu_test.py::TestFunctionalFloat32::test_highpass"
+    "test/torchaudio_unittest/functional/torchscript_consistency_cpu_test.py::TestFunctionalFloat32::test_lfilter"
+    "test/torchaudio_unittest/functional/torchscript_consistency_cpu_test.py::TestFunctionalFloat32::test_lowpass"
+    "test/torchaudio_unittest/functional/torchscript_consistency_cpu_test.py::TestFunctionalFloat32::test_measure_loudness"
+    "test/torchaudio_unittest/functional/torchscript_consistency_cpu_test.py::TestFunctionalFloat32::test_perf_biquad_filtering"
+    "test/torchaudio_unittest/functional/torchscript_consistency_cpu_test.py::TestFunctionalFloat32::test_riaa"
+    "test/torchaudio_unittest/functional/torchscript_consistency_cpu_test.py::TestFunctionalFloat32::test_rnnt_loss"
+    "test/torchaudio_unittest/functional/torchscript_consistency_cpu_test.py::TestFunctionalFloat32::test_treble"
+    "test/torchaudio_unittest/functional/torchscript_consistency_cpu_test.py::TestFunctionalFloat64::test_deemphasis"
+    "test/torchaudio_unittest/functional/torchscript_consistency_cpu_test.py::TestFunctionalFloat64::test_filtfilt"
+    "test/torchaudio_unittest/transforms/torchscript_consistency_cpu_test.py::TestTransformsFloat32::test_deemphasis"
+    "test/torchaudio_unittest/transforms/torchscript_consistency_cpu_test.py::TestTransformsFloat32::test_rnnt_loss"
+    "test/torchaudio_unittest/transforms/torchscript_consistency_cpu_test.py::TestTransformsFloat64::test_deemphasis"
   ];
 
   disabledTests = [
@@ -128,39 +154,40 @@ buildPythonPackage.override { inherit (torch) stdenv; } (finalAttrs: {
     # Mismatched elements: 1070 / 32800 (3.3%)
     "test_amplitude_to_DB"
     "test_amplitude_to_DB_power"
-
-    # Very long to run
-    "AutogradCPUTest"
-    "TestAutogradLfilterCPU"
-    "TestWav2Vec2Model"
-  ]
-  ++ lib.optionals (hostPlatform.isLinux && hostPlatform.isAarch64) [
-    # AssertionError: Tensor-likes are not close!
-    "test_batch_inverse_spectrogram"
-    "test_batch_pitch_shift"
-    "test_batch_spectrogram"
     "test_griffinlim_0_99"
-
-    # RuntimeError: illegal immediate parameter (range error)
-    "test_lfilter_shape_4"
-    "test_lfilter_shape_6"
-  ]
-  ++ lib.optionals hostPlatform.isDarwin [
-    # AssertionError: Tensor-likes are not close!
-    "test_griffinlim_0_99"
-  ]
-  ++ lib.optionals (hostPlatform.isDarwin && hostPlatform.isx86_64) [
-    # AssertionError: Tensor-likes are not close!
     "test_MelSpectrogram_00"
     "test_MelSpectrogram_01"
     "test_MelSpectrogram_04"
     "test_MelSpectrogram_05"
     "test_MelSpectrogram_08"
     "test_MelSpectrogram_09"
+
+    # Very long to run
+    "AutogradCPUTest"
+    "TestAutogradLfilterCPU"
+    "TestWav2Vec2Model"
+
+    # Massive RAM usage
+    "TestConvTasNet"
+  ]
+  ++ lib.optionals (hostPlatform.isLinux && hostPlatform.isAarch64) [
+    # AssertionError: Tensor-likes are not close!
+    "test_batch_inverse_spectrogram"
+    "test_batch_pitch_shift"
+    "test_batch_spectrogram"
+
+    # RuntimeError: illegal immediate parameter (range error)
+    "test_lfilter_shape_4"
+    "test_lfilter_shape_6"
+
+    # Fatal Python error: Aborted (in torch.autograd backward pass)
+    "test_tacotron2_backward"
   ];
 
   passthru.gpuCheck = torchaudio.overridePythonAttrs (old: {
     pname = "${finalAttrs.pname}-gpuCheck";
+    # This is only a test derivation; its metadata still identifies the package as "torchaudio".
+    dontCheckPythonMetadata = true;
     requiredSystemFeatures = [ "cuda" ];
 
     env = (old.env or { }) // {

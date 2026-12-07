@@ -14,11 +14,11 @@ mattermost.override (
       # See https://docs.mattermost.com/about/mattermost-server-releases.html
       # and make sure the version regex is up to date here.
       # Ensure you also check ../mattermost/package.nix for ESR releases.
-      regex = "^v(11\\.[0-9]+\\.[0-9]+)$";
-      version = "11.8.2";
-      srcHash = "sha256-XZ4yr7nbGum6UQaBjze50L8Yc/MLjo4NQBh263CNRtI=";
-      vendorHash = "sha256-F2QMrLbio7812ZTGQZZPTqHWtIXbwbDmjUhtvv0DJ9s=";
-      npmDepsHash = "sha256-WIPLpi6lQvq9wieqvOACiRh7v1znxzcf+jyKXSjWzNc=";
+      regex = "^v(12\\.[0-9]+\\.[0-9]+)$";
+      version = "12.1.0";
+      srcHash = "sha256-OrzQsLehJC+T7ZsWKk+gyqpFLQ9vkwbX/+yrCjXQpn4=";
+      vendorHash = "sha256-adQf0Of6jyxJU2cmdir4nWEx2wD3C3KIItqDmB5iStk=";
+      npmDepsHash = "sha256-BoeKbcfxFmEvlpM9U/NEk2LCrP/KaG3aCX9sSDpqH1A=";
       autoUpdate = ./package.nix;
     };
   }

@@ -2,62 +2,37 @@
   lib,
   stdenv,
   fetchFromGitHub,
-  fetchurl,
   buildNpmPackage,
   rustPlatform,
   pkg-config,
-  curl,
-  libz,
+
+  aws-lc,
+  maplibre-native,
   openssl,
+  sqlite,
+  zstd,
+
   postgresql,
   postgresqlTestHook,
   nix-update-script,
 }:
 
-let
-  # check package.metadata.mln in https://github.com/maplibre/maplibre-native-rs/blob/main/Cargo.toml
-  mlnRelease = "core-9b6325a14e2cf1cc29ab28c1855ad376f1ba4903";
-  mlnHeaders = fetchurl {
-    url = "https://github.com/maplibre/maplibre-native/releases/download/${mlnRelease}/maplibre-native-headers.tar.gz";
-    hash = "sha256-VjVEc/+IZTBG9ixP/i7oeel+7gy3+DhSEOi2UDIqeLc=";
-  };
-  mlnLibrary = fetchurl (
-    let
-      sources = {
-        aarch64-linux = {
-          url = "https://github.com/maplibre/maplibre-native/releases/download/${mlnRelease}/libmaplibre-native-core-amalgam-linux-arm64-vulkan.a";
-          hash = "sha256-PHFNdzcG3+kngZmziMccCTnwBUbtsS2RAUNkTyNYXmc";
-        };
-        x86_64-linux = {
-          url = "https://github.com/maplibre/maplibre-native/releases/download/${mlnRelease}/libmaplibre-native-core-amalgam-linux-x64-vulkan.a";
-          hash = "sha256-T9H7NiXHv+hbMgOd5QetQzxjIX1Ufn6gNmBJJ/7Ha50=";
-        };
-      };
-    in
-    sources.${stdenv.hostPlatform.system}
-    // {
-      downloadToTemp = true;
-      recursiveHash = true;
-      postFetch = ''
-        install -Dm644 $downloadedFile $out/libmbgl-core-amalgam.a
-      '';
-    }
-  );
-in
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "martin";
-  version = "1.10.1";
+  version = "1.16.1";
 
   src = fetchFromGitHub {
     owner = "maplibre";
     repo = "martin";
     tag = "martin-v${finalAttrs.version}";
-    hash = "sha256-Zu3vkU7HQcSqzCL7n0uX4M+DxBDMC0Sii7esxM9AtpA=";
+    hash = "sha256-VFBdFTquqTOJQUl3m3pu5sPD8z7kvuQMclKcOhC5qGc=";
   };
 
   patches = [ ./dont-build-webui.patch ];
 
-  cargoHash = "sha256-OPuUvm4ez5TZUWwJ6D6fqy++cCiVt7f1qP6OPdsOEDA=";
+  cargoPatches = [ ./fix-build-gcc15.patch ];
+
+  cargoHash = "sha256-yZFVK6BaaGutxDWu0WFa6HZtdoIhgSADYclz+ULAy0s=";
 
   webui = buildNpmPackage {
     pname = "martin-ui";
@@ -71,7 +46,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
       ln -sf ${finalAttrs.src}/demo/frontend/public/favicon.ico public/_/assets/favicon.ico
     '';
 
-    npmDepsHash = "sha256-lX5FSWAQyy4Sa7OPnNyTYttjHiPuYxgrPsmZpwCnpO8=";
+    npmDepsHash = "sha256-ngYv8qtpUEiseE//tDauzvTzWJxyN2QMYvyV6ObsSvc=";
 
     buildPhase = ''
       runHook preBuild
@@ -90,6 +65,14 @@ rustPlatform.buildRustPackage (finalAttrs: {
     '';
   };
 
+  # Fill in the missing implementation of the maplibre_native crate's
+  # `MLN_SYSTEM` (see env below), with pkg-config. To be replaced by the
+  # upstream version:
+  # https://github.com/maplibre/maplibre-native-rs/pull/310
+  postPatch = ''
+    patch -p1 -d "$cargoDepsCopy"/source-registry-0/maplibre_native-* < ${./maplibre-native-system.patch}
+  '';
+
   preBuild = ''
     rm -rf martin/martin-ui/dist
     cp -r ${finalAttrs.webui} martin/martin-ui/dist
@@ -98,9 +81,11 @@ rustPlatform.buildRustPackage (finalAttrs: {
   nativeBuildInputs = [ pkg-config ];
 
   buildInputs = [
-    curl
-    libz
+    aws-lc
+    maplibre-native
     openssl
+    sqlite
+    zstd
   ];
 
   nativeCheckInputs = [
@@ -123,9 +108,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   };
 
   env = {
-    MLN_PRECOMPILE = 1;
-    MLN_CORE_LIBRARY_PATH = "${mlnLibrary}/libmbgl-core-amalgam.a";
-    MLN_CORE_LIBRARY_HEADERS_PATH = "${mlnHeaders}";
+    MLN_SYSTEM = 1;
   };
 
   passthru.updateScript = nix-update-script {
@@ -138,18 +121,13 @@ rustPlatform.buildRustPackage (finalAttrs: {
   meta = {
     description = "Blazing fast and lightweight PostGIS vector tiles server";
     homepage = "https://martin.maplibre.org/";
-    license = with lib.licenses; [
-      mit # or
-      asl20
-    ];
+    license =
+      with lib.licenses;
+      OR [
+        mit
+        asl20
+      ];
     teams = [ lib.teams.geospatial ];
-    sourceProvenance = with lib.sourceTypes; [
-      binaryNativeCode # maplibre-native
-      fromSource
-    ];
-    platforms = [
-      "aarch64-linux"
-      "x86_64-linux"
-    ];
+    platforms = lib.platforms.unix;
   };
 })

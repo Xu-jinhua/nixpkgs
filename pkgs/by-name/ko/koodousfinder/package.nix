@@ -6,7 +6,7 @@
 
 python3.pkgs.buildPythonApplication {
   pname = "koodousfinder";
-  version = "0.1.0";
+  version = "0.3.0";
   pyproject = true;
 
   src = fetchFromGitHub {
@@ -35,7 +35,7 @@ python3.pkgs.buildPythonApplication {
   meta = {
     description = "Tool to allows users to search for and analyze Android apps";
     homepage = "https://github.com/HuntDownProject/KoodousFinder";
-    license = with lib.licenses; [ mit ];
+    license = lib.licenses.mit;
     maintainers = with lib.maintainers; [ fab ];
   };
 }

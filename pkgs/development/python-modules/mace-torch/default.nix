@@ -37,7 +37,6 @@ buildPythonPackage (finalAttrs: {
   pname = "mace-torch";
   version = "0.3.16";
   pyproject = true;
-  __structuredAttrs = true;
 
   src = fetchFromGitHub {
     owner = "acesuit";
@@ -86,10 +85,6 @@ buildPythonPackage (finalAttrs: {
     pytestCheckHook
     writableTmpDirAsHomeHook
   ];
-
-  preCheck = ''
-    export OMP_NUM_THREADS=1
-  '';
 
   disabledTests = [
     # _pickle.PickleError: ScriptFunction cannot be pickled

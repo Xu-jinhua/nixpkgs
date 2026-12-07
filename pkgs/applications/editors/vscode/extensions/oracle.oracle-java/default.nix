@@ -7,8 +7,8 @@ vscode-utils.buildVscodeMarketplaceExtension rec {
   mktplcRef = {
     name = "oracle-java";
     publisher = "oracle";
-    version = "26.0.0";
-    hash = "sha256-SfZMOiSuABXcYVi4CmxUUUIeAUmp6s45jjyy4HXoe24=";
+    version = "27.0.1";
+    hash = "sha256-ebyCXZOx0HZzylMGL9/Uzthbkz9HkitkojQL5XF+iZU=";
   };
 
   meta = {

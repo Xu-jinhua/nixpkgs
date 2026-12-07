@@ -2,17 +2,16 @@
   lib,
   stdenv,
   fetchurl,
-  fetchpatch,
   which,
   autoconf,
   automake,
   flex,
   bison,
   kernel,
-  glibc,
   perl,
   libtool_2,
   libkrb5,
+  nixosTests,
 }:
 
 let
@@ -27,18 +26,8 @@ stdenv.mkDerivation {
   version = "${version}-${kernel.modDirVersion}";
   inherit src;
 
-  patches = [
-    # Linux: pagevec.h renamed to folio_batch.h
-    (fetchpatch {
-      url = "https://github.com/openafs/openafs/commit/d47c438aec49e417066a7bef00bd82078014f5ea.patch";
-      hash = "sha256-LPURZovpl6KbigzP4mNjgHvPlXYKY5Pxh8sj9RT2W08=";
-    })
-    # Linux: Add comment for d_alias configure test
-    (fetchpatch {
-      url = "https://github.com/openafs/openafs/commit/fd157926f08d10afe981d85654395bbf083ea7a3.patch";
-      hash = "sha256-gJ+ylIEZwJcpTWc5hmIXS/QcxtICqjaEzZsl2QegjhY=";
-    })
-  ];
+  __structuredAttrs = true;
+  strictDeps = true;
 
   nativeBuildInputs = [
     autoconf
@@ -62,20 +51,14 @@ stdenv.mkDerivation {
     "--with-gssapi"
   ];
 
+  buildFlags = [
+    "V=1"
+    "only_libafs"
+  ];
+
   preConfigure = ''
     patchShebangs .
-    for i in `grep -l -R '/usr/\(include\|src\)' .`; do
-      echo "Patch /usr/include and /usr/src in $i"
-      substituteInPlace $i \
-        --replace "/usr/include" "${glibc.dev}/include" \
-        --replace "/usr/src" "${kernelBuildDir}"
-    done
-
     ./regen.sh -q
-  '';
-
-  buildPhase = ''
-    make V=1 only_libafs
   '';
 
   installPhase = ''
@@ -84,14 +67,17 @@ stdenv.mkDerivation {
     xz -f ${modDestDir}/libafs.ko
   '';
 
+  passthru.tests = { inherit (nixosTests) openafs; };
+
   meta = {
     description = "Open AFS client kernel module";
     homepage = "https://www.openafs.org";
+    changelog = "https://www.openafs.org/dl/openafs/${version}/ChangeLog";
     license = lib.licenses.ipl10;
     platforms = lib.platforms.linux;
-    maintainers = with lib.maintainers; [
-      andersk
-      spacefrogg
+    maintainers = [
+      lib.maintainers.andersk
+      lib.maintainers.spacefrogg
     ];
   };
 }

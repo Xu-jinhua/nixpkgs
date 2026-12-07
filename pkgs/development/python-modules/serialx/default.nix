@@ -20,14 +20,14 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "serialx";
-  version = "1.8.1";
+  version = "1.15.1";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "puddly";
     repo = "serialx";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-89lRB96lit4XxPhACnZ3Lv01G0IcddlwyPTttrWwsLQ=";
+    hash = "sha256-USyOgiF13iJ4t0AW4bIuimmgLOExdAGDgUPozA1D3js=";
   };
 
   cargoDeps = rustPlatform.fetchCargoVendor {

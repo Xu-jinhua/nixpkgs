@@ -9,16 +9,16 @@
 
 buildGoModule (finalAttrs: {
   pname = "tbls";
-  version = "1.94.5";
+  version = "1.97.0";
 
   src = fetchFromGitHub {
     owner = "k1LoW";
     repo = "tbls";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-edwTHkweia5FAn4UGm4FFV/mtDc+L7KA6hlrjSxYNws=";
+    hash = "sha256-LgfHhZQFuHII56Hus+ur46utKcn+zFIdjS19kvhzLjo=";
   };
 
-  vendorHash = "sha256-NhssCwXaeBUS+LLU/CTG/+Y5hOih9aOVCMYIXrxbU4M=";
+  vendorHash = "sha256-jbM+Fnsq0z0ac860yYwfdWZYc4XLYV19W46sDNYHh98=";
 
   excludedPackages = [ "scripts/jsonschema" ];
 

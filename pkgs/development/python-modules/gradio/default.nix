@@ -3,6 +3,7 @@
   stdenv,
   buildPythonPackage,
   fetchFromGitHub,
+  fetchpatch2,
   pythonAtLeast,
   writeScript,
   writeShellScriptBin,
@@ -49,6 +50,7 @@
   typer,
   typing-extensions,
   uvicorn,
+  urllib3,
 
   # oauth
   authlib,
@@ -81,15 +83,14 @@ let
 in
 buildPythonPackage (finalAttrs: {
   pname = "gradio";
-  version = "6.19.0";
+  version = "6.29.0"; # please always backport gradio changes
   pyproject = true;
-  __structuredAttrs = true;
 
   src = fetchFromGitHub {
     owner = "gradio-app";
     repo = "gradio";
     tag = "gradio@${finalAttrs.version}";
-    hash = "sha256-9vO+cuxpXERD/rH8wMuNWBNSH6Mu+yZLQMxLoiUTKtk=";
+    hash = "sha256-OgYUbXEDSFvREb/kpHYnucKUvvw9mBBAqDgHcn717t4=";
   };
 
   patches = [
@@ -97,22 +98,23 @@ buildPythonPackage (finalAttrs: {
     # build output, which fails offline.
     # Copy it (and its dependency closure) from the already-fetched pnpm workspace.
     ./dont-npm-install-http-proxy.patch
-
-    ./fix-transformers-pipelines-imports.patch
+    (fetchpatch2 {
+      url = "https://github.com/gradio-app/gradio/commit/1028366300f10b26f0b54a1d6cda6d520895acbb.patch?full_index=1";
+      hash = "sha256-YxydWMCZTczvIMa3P2W6wwYqX3bTX7LMMUNp98DQMRE=";
+    })
   ];
 
   pnpmDeps = fetchPnpmDeps {
-    inherit (finalAttrs)
-      pname
-      version
-      src
-      ;
+    pname = "gradio"; # to avoid a "sans-reverse-dependencies" duplicate
+    inherit (finalAttrs) version src;
     inherit pnpm;
     fetcherVersion = 4;
-    hash = "sha256-xCxr/jnp9emeB6THGt4cumvApw6fSZQwG2NGOcvR0yQ=";
+    hash = "sha256-JL0tYymcQt6hSeoCe8fHzTCMW461+sWa48elhPOm2Co=";
   };
 
   env = {
+    # test/test_utils.py
+    # @settings(derandomize=os.getenv("CI") is not None)
     CI = "true";
   };
 
@@ -158,6 +160,7 @@ buildPythonPackage (finalAttrs: {
     typer
     typing-extensions
     uvicorn
+    urllib3
   ]
   ++ lib.optionals (pythonAtLeast "3.13") [
     audioop-lts
@@ -197,6 +200,10 @@ buildPythonPackage (finalAttrs: {
   ++ finalAttrs.passthru.optional-dependencies.oauth
   ++ pydantic.optional-dependencies.email;
 
+  pythonRelaxDeps = [
+    "tomlkit" # pre-emptive upper bound
+  ];
+
   preBuild = ''
     pnpm build
     pnpm package
@@ -223,6 +230,11 @@ buildPythonPackage (finalAttrs: {
 
     # requires network, via subprocess.run
     "test_endpoint_status"
+
+    # caused by our xfail hook, it assumes no pytest fixtures are present
+    "test_there_is_no_client_push_route"
+    "test_a_hub_failure_does_not_fail_the_prediction"
+    "test_client_cannot_choose_record_metadata"
 
     # Flaky, tries to pin dependency behaviour. Sensitive to dep versions
     # These error only affect downstream use of the check dependencies.
@@ -279,8 +291,14 @@ buildPythonPackage (finalAttrs: {
     "test_component_example_values"
     "test_public_request_pass"
     "test_theme_builder_launches"
+
+    # md5 hash mismatch
+    "test_convert_audio_remuxes_already_playable_codec"
   ]
   ++ lib.optionals stdenv.hostPlatform.isDarwin [
+    # it caught our xfail exception, expecting a different exception
+    "test_sleep_"
+
     # flaky on darwin (depend on port availability)
     "test_all_status_messages"
     "test_analytics_summary"
@@ -415,14 +433,14 @@ buildPythonPackage (finalAttrs: {
         # gradio.sans-reverse-dependencies, which would create a build cycle.
         # Break it by giving hf-gradio a checkless gradio-client.
         hf-gradio = hf-gradio.override {
-          gradio-client = gradio-client.overridePythonAttrs {
-            doCheck = false;
-          };
+          gradio-client = gradio-client.sans-reverse-dependencies;
         };
       }).overridePythonAttrs
         (old: {
           pname = old.pname + "-sans-reverse-dependencies";
           pythonRemoveDeps = (old.pythonRemoveDeps or [ ]) ++ [ "gradio-client" ];
+          # we aggressively remove all checkPhase related attrs
+          # to save on rebuilds during bumps
           doInstallCheck = false;
           doCheck = false;
           postPatch = "";
@@ -431,6 +449,7 @@ buildPythonPackage (finalAttrs: {
           disabledTestPaths = [ ];
           disabledTestMarks = [ ];
           pytestFlags = [ ];
+          preBuild = ":"; # skip pnpm build, for speed
           postInstall = ''
             shopt -s globstar
             for f in $out/**/*.py; do
@@ -440,6 +459,7 @@ buildPythonPackage (finalAttrs: {
           '';
           pythonImportsCheck = null;
           dontCheckRuntimeDeps = true;
+          dontCheckPythonMetadata = true; # broken due to changed pname
         });
 
     # We can't use gitUpdater, because we need to update the pnpm hash.
@@ -467,10 +487,14 @@ buildPythonPackage (finalAttrs: {
   };
 
   meta = {
+    broken = lib.versionAtLeast mcp.version "2"; # https://github.com/gradio-app/gradio/pull/13921
     homepage = "https://www.gradio.app/";
     changelog = "https://github.com/gradio-app/gradio/releases/tag/${finalAttrs.src.tag}";
     description = "Python library for easily interacting with trained machine learning models";
     license = lib.licenses.asl20;
+    identifiers.cpeParts = lib.meta.cpeFullVersionWithVendor "gradio_project" finalAttrs.version // {
+      target_sw = "python";
+    };
     maintainers = with lib.maintainers; [ pbsds ];
   };
 })

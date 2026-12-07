@@ -5,28 +5,28 @@
   versionCheckHook,
   _experimental-update-script-combinators,
   nix-update-script,
+  pkg-config,
+  zstd,
 }:
-
 let
   stubsSrc = fetchFromGitHub {
     owner = "JetBrains";
     repo = "phpstorm-stubs";
-    rev = "517b9ad1adaf2c5453c00ec2fbb02d192a4a9b6c";
-    hash = "sha256-IDWAuy301avfTF/E7Mby2JQQtIr/gnN5flZ3uctUpus=";
+    rev = "2049ca3cfa1feabf52db074108fe776a5713cf02";
+    hash = "sha256-6mPZjMg0NBB55MUIbJIPGVIZCdiDQO79/MEiIzJDH24=";
   };
 in
-
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "phpantom-lsp";
-  version = "0.8.0";
+  version = "1.1.0";
 
   __structuredAttrs = true;
 
   src = fetchFromGitHub {
-    owner = "AJenbo";
+    owner = "PHPantom-dev";
     repo = "phpantom_lsp";
     tag = finalAttrs.version;
-    hash = "sha256-00NAiPm3qqxyS1u1GPpJlgnBlUjDx9VmjK6oOwH8kcU=";
+    hash = "sha256-YP+tkWJwuacDz3K0cLviWMIuUjmt1FHOdYda39wYa3I=";
   };
 
   postPatch = ''
@@ -38,7 +38,12 @@ rustPlatform.buildRustPackage (finalAttrs: {
       > stubs/jetbrains/phpstorm-stubs/.commit
   '';
 
-  cargoHash = "sha256-FyMI8Kb3QUD8Jui9k7vayMcQC+KWL8sZi3A05NPbXsg=";
+  cargoHash = "sha256-19HR5WlN9AMSZ90QRuCfo9NZMSyZzYao+cAhR0crTtM=";
+
+  nativeBuildInputs = [ pkg-config ];
+
+  env.ZSTD_SYS_USE_PKG_CONFIG = "1";
+  buildInputs = [ zstd ];
 
   checkFlags = [
     "--test"
@@ -57,9 +62,9 @@ rustPlatform.buildRustPackage (finalAttrs: {
   };
 
   meta = {
-    changelog = "https://github.com/AJenbo/phpantom_lsp/releases/tag/${finalAttrs.src.tag}";
+    changelog = "https://github.com/PHPantom-dev/phpantom_lsp/releases/tag/${finalAttrs.src.tag}";
     description = "Fast, lightweight PHP language server written in Rust";
-    homepage = "https://github.com/AJenbo/phpantom_lsp";
+    homepage = "https://github.com/PHPantom-dev/phpantom_lsp";
     license = lib.licenses.mit;
     mainProgram = "phpantom_lsp";
     maintainers = with lib.maintainers; [ nanoyaki ];

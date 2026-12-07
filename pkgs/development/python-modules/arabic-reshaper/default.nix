@@ -10,14 +10,14 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "arabic-reshaper";
-  version = "3.0.1";
+  version = "3.1.0";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "mpcabd";
     repo = "python-arabic-reshaper";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-6i/YcYod341bg9tThZRwvaFRbtU/LxCeirq0yzmMuBI=";
+    hash = "sha256-IyxhwJOpTzOHK70DaZbEcpF6r/YesZt9cJsC2J2XV7Q=";
   };
 
   build-system = [ hatchling ];
@@ -37,7 +37,7 @@ buildPythonPackage (finalAttrs: {
     description = "Reconstruct Arabic sentences to be used in applications that don't support Arabic";
     homepage = "https://github.com/mpcabd/python-arabic-reshaper";
     changelog = "https://github.com/mpcabd/python-arabic-reshaper/releases/tag/${finalAttrs.src.tag}";
-    license = with lib.licenses; [ mit ];
+    license = lib.licenses.mit;
     maintainers = [ ];
   };
 })

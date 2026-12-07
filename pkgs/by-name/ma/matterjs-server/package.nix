@@ -12,7 +12,7 @@
 
 buildNpmPackage (finalAttrs: {
   pname = "matterjs-server";
-  version = "1.1.7";
+  version = "1.6.1";
   __structuredAttrs = true;
   strictDeps = true;
 
@@ -20,10 +20,10 @@ buildNpmPackage (finalAttrs: {
     owner = "matter-js";
     repo = "matterjs-server";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-8b4bLDVHTFcOHj3h/VuIxwdHJBleibZe9gUQvUD+aPA=";
+    hash = "sha256-PUXWxsPzHoJryixXTUIHvKLjqZGc4lvRGyZl8c/TT5I=";
   };
 
-  npmDepsHash = "sha256-wkxYJtHwwpP87PDuE2HWA/2GDEUWfcSN2sEvjWz27a8=";
+  npmDepsHash = "sha256-6y1aus/TvaRovuvRgJVBRDhvfwdWaPrBttp5TYT3joI=";
 
   nativeBuildInputs = [
     makeBinaryWrapper
@@ -32,9 +32,19 @@ buildNpmPackage (finalAttrs: {
 
   buildInputs = [ udev ];
 
-  env.CXXFLAGS = "-std=c++20";
+  env = {
+    CXXFLAGS = "-std=c++20";
+    PUPPETEER_SKIP_DOWNLOAD = "1";
+  };
 
   preBuild = "npm run version -- --apply";
+
+  # remove temporary build files
+  postBuild = ''
+    shopt -s globstar
+    rm node_modules/**/build/{config.gypi,Makefile,*.target.mk}
+    shopt -u globstar
+  '';
 
   dontNpmInstall = true;
 

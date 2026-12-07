@@ -2,23 +2,38 @@
   lib,
   rustPlatform,
   fetchFromGitHub,
+  versionCheckHook,
   nix-update-script,
 }:
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "llmfit";
-  version = "0.9.34";
+  version = "1.1.21";
+
+  __structuredAttrs = true;
 
   src = fetchFromGitHub {
     owner = "AlexsJones";
     repo = "llmfit";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-S8BvvM1HvMuiXaOBr3TQMtsnWOrQCeYCPamGSz5XDU0=";
+    hash = "sha256-q48hPucmCNSAn+3GpfRTWcVNzpWmS8FTBqUp1MXi2r8=";
   };
 
-  cargoHash = "sha256-ktXH4iFFwkqQI+un7NNQ3Bsyxwh7Qua8UPwjuQZU1XY=";
+  cargoHash = "sha256-7tbX40FCv3aUvi3qHrU7nfOC7bRgK9DS1onaMu6eyGQ=";
+
+  nativeInstallCheckInputs = [ versionCheckHook ];
+  doInstallCheck = true;
 
   passthru.updateScript = nix-update-script { };
+
+  # These seem to rely on system state that we do not have inside nix builds
+  checkFlags = [
+    "--skip=json_apple_gpu_skips_successful_text_probe"
+    "--skip=json_apple_gpu_survives_failed_text_probe"
+    "--skip=text_probe_recovers_when_json_fails"
+  ];
+
+  __darwinAllowLocalNetworking = true;
 
   meta = {
     description = "TUI to find LLM models right sized for the system's RAM, CPU, and GPU";

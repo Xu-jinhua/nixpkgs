@@ -14,13 +14,13 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "google-cloud-network-connectivity";
-  version = "2.16.0";
+  version = "2.19.0";
   pyproject = true;
 
   src = fetchPypi {
     inherit (finalAttrs) version;
     pname = "google_cloud_network_connectivity";
-    hash = "sha256-7MHGRbCsZ86gESY5igxklf3Cr3D51fuGVxnaO9xz+TE=";
+    hash = "sha256-p8qrx637mwfHTrw3jR9JvdqIiIDZwDl+RV/X7r9SMKM=";
   };
 
   build-system = [ setuptools ];

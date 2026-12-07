@@ -1,26 +1,24 @@
 {
   lib,
   rustPlatform,
-  fetchFromGitea,
+  fetchFromCodeberg,
   nix-update-script,
   nixosTests,
 }:
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "polkit-stdin-agent";
-  version = "0.3.1";
+  version = "0.3.5";
 
-  src = fetchFromGitea {
-    domain = "codeberg.org";
+  src = fetchFromCodeberg {
     owner = "r-vdp";
     repo = "polkit-stdin-agent";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-Na3v1773UZmsI6EdK0SwGeSOAPC890jy0J8EUwBBH2E=";
+    hash = "sha256-ZiLnY9JxfPBFKUj1ELaS0GWuv5dxdE5uJvZWNBrPRRw=";
   };
 
-  cargoHash = "sha256-F/cbNrI6qC4rxUNHIRHE9ZfLh5WuKcE3xz/FaBz5eSw=";
+  cargoHash = "sha256-DwGxT+HxPvhCCt1efrIjVDIG3Ai52QcPQwiJ/4dkX2g=";
 
-  strictDeps = true;
   __structuredAttrs = true;
 
   passthru = {

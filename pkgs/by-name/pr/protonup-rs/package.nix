@@ -1,19 +1,33 @@
 {
   lib,
   rustPlatform,
-  fetchCrate,
+  fetchFromGitHub,
+  aws-lc,
+  pkg-config,
+  zstd,
 }:
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "protonup-rs";
-  version = "0.12.1";
+  version = "0.16.0";
 
-  src = fetchCrate {
-    inherit (finalAttrs) pname version;
-    hash = "sha256-tudrn2BeTB7+3DQmVxCMv+5vpIv3BwJ8sJqKwX+vHQU=";
+  __structuredAttrs = true;
+
+  src = fetchFromGitHub {
+    owner = "auyer";
+    repo = "protonup-rs";
+    tag = "v${finalAttrs.version}";
+    hash = "sha256-FqquDQjjff4cETJPEX4Io0KBk7eTbx0uJ1An+sRWmLk=";
   };
 
-  cargoHash = "sha256-kgSMfEQHxOWBQSb1PMYU4HmYzQwrECiFAKKwq4d6vwc=";
+  cargoHash = "sha256-yF9/1Qk1iLVJ0/giecDW4J+0Sa8Vnz7xq/69uIKyLyg=";
+
+  nativeBuildInputs = [ pkg-config ];
+
+  buildInputs = [
+    aws-lc
+    zstd
+  ];
 
   checkFlags = [
     # Requires internet access

@@ -12,20 +12,22 @@
   fetchFromGitHub,
   rustPlatform,
   libiconv,
+  versionCheckHook,
+  nix-update-script,
 }:
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "elan";
-  version = "4.2.3";
+  version = "4.4.0";
 
   src = fetchFromGitHub {
     owner = "leanprover";
     repo = "elan";
-    rev = "v${finalAttrs.version}";
-    hash = "sha256-Ael2hla+jqiaP8FfYYQ0u3V8cVt+CEFEQU7jB3LYG2E=";
+    tag = "v${finalAttrs.version}";
+    hash = "sha256-PvxX6Ob+MLFVZYuDM1cPSDOVKyDXN0mPHJicdu3KhHM=";
   };
 
-  cargoHash = "sha256-MDe/QBE1gd/4yMAuwBga8x9yv3duf3vaudMongurtQI=";
+  cargoHash = "sha256-n831U4SwgeZqc3GQvpsuHrnPMwIYdDvGg2aR6PclDC8=";
 
   nativeBuildInputs = [
     pkg-config
@@ -81,15 +83,22 @@ rustPlatform.buildRustPackage (finalAttrs: {
     $out/bin/elan completions zsh >  "$out/share/zsh/site-functions/_elan"
   '';
 
+  nativeInstallCheckInputs = [ versionCheckHook ];
+  doInstallCheck = true;
+
+  passthru.updateScript = nix-update-script { };
+
   meta = {
     description = "Small tool to manage your installations of the Lean theorem prover";
     homepage = "https://github.com/leanprover/elan";
     changelog = "https://github.com/leanprover/elan/blob/v${finalAttrs.version}/CHANGELOG.md";
-    license = with lib.licenses; [
-      asl20 # or
-      mit
-    ];
-    maintainers = [ ];
+    license =
+      with lib.licenses;
+      OR [
+        asl20
+        mit
+      ];
+    maintainers = with lib.maintainers; [ kamadorueda ];
     mainProgram = "elan";
   };
 })

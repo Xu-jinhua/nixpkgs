@@ -28,14 +28,14 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "cyclopts";
-  version = "4.20.0";
+  version = "5.6.0";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "BrianPugh";
     repo = "cyclopts";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-zmvqpRJGZnfmhOiHwYogMbqLaAkfIG34CFbRXUUEr0E=";
+    hash = "sha256-WOzx1zSYEaxR6aIvLbg2Wz2MZKIXue06Gbg1mA0N6Ck=";
   };
 
   pythonRelaxDeps = [ "rich-rst" ];
@@ -84,7 +84,20 @@ buildPythonPackage (finalAttrs: {
     # Building docs
     "build_succeeds"
     # timeouts under heavy concurrency
+    "test_behavior[zsh-root-subcommands]"
+    "test_behavior[zsh-subcommand-prefix]"
+    "test_path_completion_action"
     "test_requires_equals_eq_form_value_completion"
+    # zsh completion in the build sandbox returns the completion cancel
+    # character instead of the candidates
+    "test_e2e_option_value[zsh"
+    "test_e2e_option_value_prefix[zsh"
+    "test_e2e_descriptions[zsh"
+    "test_e2e_subcommand_named_like_path_executable[zsh"
+    "test_e2e_eq_form_option_value[zsh"
+    "test_e2e_dependent_completion[zsh"
+    "test_e2e_wire_protocol_forward_compat[zsh"
+    "test_e2e_default_completer_positional_with_subcommands[zsh"
   ];
 
   meta = {

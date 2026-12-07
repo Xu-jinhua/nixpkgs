@@ -14,13 +14,13 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "signalbackup-tools";
-  version = "20260615";
+  version = "20261102-1";
 
   src = fetchFromGitHub {
     owner = "bepaald";
     repo = "signalbackup-tools";
     tag = finalAttrs.version;
-    hash = "sha256-T/LMv2HbdGo8OViAz2/QFiBXSLqDpkXH5XMvA6H7I70=";
+    hash = "sha256-u0FLMcEnQ4TflYaWvm8YUrXO3gNoPsHSgRjBhiNORGs=";
   };
 
   nativeBuildInputs = [

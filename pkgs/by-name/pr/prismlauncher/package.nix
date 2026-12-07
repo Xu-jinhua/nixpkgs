@@ -11,18 +11,21 @@
   kdePackages,
   lib,
   libGL,
-  libx11,
-  libxcursor,
-  libxext,
-  libxrandr,
-  libxxf86vm,
+  libdecor,
   libjack2,
   libpulseaudio,
   libusb1,
+  libx11,
+  libxcursor,
+  libxext,
+  libxkbcommon,
+  libxrandr,
+  libxxf86vm,
   openal,
   pciutils,
   pipewire,
   prismlauncher-unwrapped,
+  sdl3,
   stdenv,
   symlinkJoin,
   udev,
@@ -90,6 +93,7 @@ symlinkJoin {
         ## native versions
         glfw3-minecraft
         openal
+        sdl3
 
         ## openal
         alsa-lib
@@ -105,6 +109,8 @@ symlinkJoin {
         libxrandr
         libxxf86vm
         wayland
+        libdecor
+        libxkbcommon
 
         udev # oshi
 
@@ -122,10 +128,25 @@ symlinkJoin {
       ++ additionalPrograms;
 
     in
-    [ "--prefix PRISMLAUNCHER_JAVA_PATHS : ${lib.makeSearchPath "bin/java" jdks}" ]
+    [
+      "--set"
+      "NIX_LAUNCHER_WRAPPER"
+      "${placeholder "out"}/bin/prismlauncher"
+
+      "--prefix"
+      "PRISMLAUNCHER_JAVA_PATHS"
+      ":"
+      (lib.makeSearchPath "bin/java" jdks)
+    ]
     ++ lib.optionals stdenv.hostPlatform.isLinux [
-      "--set LD_LIBRARY_PATH ${addDriverRunpath.driverLink}/lib:${lib.makeLibraryPath runtimeLibs}"
-      "--prefix PATH : ${lib.makeBinPath runtimePrograms}"
+      "--set"
+      "LD_LIBRARY_PATH"
+      "${addDriverRunpath.driverLink}/lib:${lib.makeLibraryPath runtimeLibs}"
+
+      "--prefix"
+      "PATH"
+      ":"
+      (lib.makeBinPath runtimePrograms)
     ];
 
   meta = {
@@ -139,5 +160,7 @@ symlinkJoin {
       mainProgram
       platforms
       ;
+    mainDarwinApp = "PrismLauncher.app";
+    identifiers = { inherit (prismlauncher'.meta.identifiers) cpeParts; };
   };
 }

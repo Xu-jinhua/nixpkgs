@@ -10,28 +10,19 @@
 buildHomeAssistantComponent rec {
   owner = "AlexxIT";
   domain = "yandex_station";
-  version = "3.21.3";
+  version = "3.22.3";
 
   src = fetchFromGitHub {
     owner = "AlexxIT";
     repo = "YandexStation";
     tag = "v${version}";
-    hash = "sha256-oaH9zJ0LdKjKcVTsw1IKpc+s/AXWWYVU7mTUoiO/hWY=";
+    hash = "sha256-xQRgklLCE18GdMFBNDJjxoiqitBedCbAHhP/v7zD2DM=";
   };
 
   dependencies = [
     zeroconf
   ];
 
-  disabledTests = [
-    # 'µg/m³' vs 'μg/m³'
-    "test_sensor_qingping"
-  ];
-
-  disabledTestPaths = [
-    # this test seems to be broken
-    "tests/test_local.py::test_track"
-  ];
   nativeCheckInputs = [
     home-assistant
     pytestCheckHook

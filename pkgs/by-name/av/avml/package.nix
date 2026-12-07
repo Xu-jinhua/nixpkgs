@@ -11,16 +11,16 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "avml";
-  version = "0.19.0";
+  version = "0.22.0";
 
   src = fetchFromGitHub {
     owner = "microsoft";
     repo = "avml";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-2oVqweq06pzFVcUVq1lCJ4rGmiZG0A7xq6g1RSwR12M=";
+    hash = "sha256-WVuyq5e0t3pa0odTXfW9obbXOxlINw28S4NbmMUatSc=";
   };
 
-  cargoHash = "sha256-40NKzbxNY9t5e7OJnw9Kfvx86YsPAolcezeWeFsD0C4=";
+  cargoHash = "sha256-gCKpOXoWXfQyw5/YYJEHIMqdXoyiN+WI3wEO9UnII3k=";
 
   nativeBuildInputs = [ pkg-config ];
   buildInputs = [ openssl ];

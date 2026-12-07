@@ -7,14 +7,14 @@
 
 python3.pkgs.buildPythonApplication (finalAttrs: {
   pname = "snmpen";
-  version = "1.1.3";
+  version = "1.1.6";
   pyproject = true;
 
   src = fetchFromGitHub {
-    owner = "fabaff";
+    owner = "affolter-engineering";
     repo = "snmpen";
     tag = finalAttrs.version;
-    hash = "sha256-XJP+f5Ahizxgk80B0896sbE6JeNB0Bm7aafwJsFaHYY=";
+    hash = "sha256-VIHDvkXh3miZtcpa4cKBLk6brxszdKCjxJAirfu9tbA=";
   };
 
   build-system = with python3.pkgs; [ hatchling ];

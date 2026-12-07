@@ -12,9 +12,12 @@
   setuptools,
   types-psutil,
   types-setuptools,
+  ast-serialize,
+
+  # nativeBuildInputs + propagates
+  librt,
 
   # propagates
-  librt,
   mypy-extensions,
   tomli,
   typing-extensions,
@@ -33,7 +36,7 @@
 
 buildPythonPackage rec {
   pname = "mypy";
-  version = "1.20.1";
+  version = "2.3.1";
   pyproject = true;
 
   # relies on several CPython internals
@@ -43,12 +46,16 @@ buildPythonPackage rec {
     owner = "python";
     repo = "mypy";
     tag = "v${version}";
-    hash = "sha256-MQZZyGu6xFh3wO+0lWED+mingjK92v/onljtp9gylmM=";
+    hash = "sha256-EkZVBWlT8l3oIC9UuDEJua6dxFDIL0o9k/3FJJFqMB4=";
   };
 
   passthru.updateScript = gitUpdater {
     rev-prefix = "v";
   };
+
+  nativeBuildInputs = [
+    librt
+  ];
 
   build-system = [
     mypy-extensions
@@ -57,9 +64,11 @@ buildPythonPackage rec {
     types-psutil
     types-setuptools
     typing-extensions
+    ast-serialize
   ];
 
   dependencies = [
+    ast-serialize
     librt
     mypy-extensions
     pathspec
@@ -121,7 +130,7 @@ buildPythonPackage rec {
   disabledTestPaths = [
     # circular dependency on distutils
     "mypyc/test/test_external.py"
-    # fails to find tyoing_extensions
+    # fails to find typing_extensions
     "mypy/test/testcmdline.py"
     "mypy/test/testdaemon.py"
     # fails to find setuptools
@@ -146,6 +155,6 @@ buildPythonPackage rec {
     downloadPage = "https://github.com/python/mypy";
     license = lib.licenses.mit;
     mainProgram = "mypy";
-    maintainers = [ ];
+    maintainers = with lib.maintainers; [ BrockoliniMorgan ];
   };
 }

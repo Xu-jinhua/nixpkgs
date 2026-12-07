@@ -15,8 +15,12 @@
   pipewire,
   pulseaudio,
   udev,
+  dav1d,
+  pciutils,
+  desktop-file-utils,
   cosmic-randr,
   xkeyboard_config,
+  zstd,
   nix-update-script,
   nixosTests,
 }:
@@ -27,43 +31,36 @@ let
 in
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "cosmic-settings";
-  version = "1.2.0";
+  version = "1.12.0";
 
   # nixpkgs-update: no auto update
   src = fetchFromGitHub {
     owner = "pop-os";
     repo = "cosmic-settings";
     tag = "epoch-${finalAttrs.version}";
-    hash = "sha256-zs8QJc8bLbLLj1lqLsxdgkVOLIHqk+fOEyNEEmViv0g=";
+    hash = "sha256-Jzm/TNX+zmX0+iYclDWtMSUoOQLhMbEObn969I45xRM=";
   };
 
-  cargoPatches = [
-    # A different reference to the `libcosmic` crate was added
-    # Remove this patch once upstream fixes their lockfile.
-    ./dedup-libcosmic.patch
-  ];
-
-  cargoHash = "sha256-rYjizOCcLJ4aq3UB5xEwWq5+KvrSi5PCUTIwUM/wegM=";
+  cargoHash = "sha256-mLCI1n34nwshhXqMn3ui3+LIEG3r1LPBsOcicbi44BU=";
 
   separateDebugInfo = true;
   __structuredAttrs = true;
 
   nativeBuildInputs = [
-    cmake
     just
     libcosmicAppHook'
     pkg-config
-    rustPlatform.bindgenHook
   ];
 
   buildInputs = [
-    expat
-    fontconfig
-    freetype
     libinput
     pipewire
     pulseaudio
     udev
+    dav1d
+    pciutils
+    desktop-file-utils
+    zstd
   ];
 
   dontUseJustBuild = true;

@@ -27,11 +27,11 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "webull-desktop";
-  version = "9.3.0";
+  version = "9.15.0";
 
   src = fetchurl {
-    url = "https://u1sweb.webullfintech.com/us/Webull%20Desktop_9.3.0_9100000072_global_x64signed.deb";
-    hash = "sha256-7xP4Q8eDMj2Pj/Zksr2gROJR1fPd4lz2zPpcAcu2o80=";
+    url = "https://u1sweb.webullfintech.com/us/Webull%20Desktop_9.15.1_9100000100_global_x64signed.deb";
+    hash = "sha256-+lFFIZjWjdCWmPxKkmYZkbH7TeV5oRw76LiB8xst7p4=";
   };
 
   nativeBuildInputs = [
@@ -60,7 +60,9 @@ stdenv.mkDerivation (finalAttrs: {
       };
 
       # Keep the "CURL_GNUTLS_3" symbol which is sought by libwbhttpsclient.so
-      patches = (previousAttrs.patches or [ ]) ++ [
+      # "fix-wakeup-consumption.patch" that is applied to newer versions of curl
+      #                                is not needed and will not apply to curl-8.10.0
+      patches = [
         (builtins.toFile "curl-gnutls-keep-symbols-compatible.patch" ''
           --- a/lib/libcurl.vers.in
           +++ b/lib/libcurl.vers.in

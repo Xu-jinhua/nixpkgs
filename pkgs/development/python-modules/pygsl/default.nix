@@ -13,14 +13,14 @@
 
 buildPythonPackage rec {
   pname = "pygsl";
-  version = "2.6.4";
+  version = "2.6.7";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "pygsl";
     repo = "pygsl";
     tag = "v${version}";
-    hash = "sha256-dZIWOwRRrF1bux9UTIxN31/S380wPT4gpQ/gYbUO4FQ=";
+    hash = "sha256-rr34Xvnwq5OvZUa2BqkpUgj8w1GGgKUMxVHDioJ7G0o=";
   };
 
   nativeBuildInputs = [
@@ -29,14 +29,6 @@ buildPythonPackage rec {
   ];
   buildInputs = [
     gsl
-  ];
-
-  patches = [
-    # Fix gcc 15 -Wincompatible-pointer-types errors in arraycopy.c.
-    (fetchpatch2 {
-      url = "https://src.fedoraproject.org/rpms/pygsl/raw/c35177ef7f8f5104a2b96a87d909248140ee6009/f/pygsl-incompatible-pointer.patch";
-      hash = "sha256-o7hZScnRqD7rxRn2EOxoys2F1U4GVOS9BmcxjTsh/vc=";
-    })
   ];
 
   build-system = [

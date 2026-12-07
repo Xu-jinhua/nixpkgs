@@ -8,11 +8,11 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "apache-jena";
-  version = "6.1.0";
+  version = "6.3.0";
 
   src = fetchurl {
     url = "mirror://apache/jena/binaries/apache-jena-${finalAttrs.version}.tar.gz";
-    hash = "sha256-ZTEIqR/Zswmom8dWJYuuC8oBWHzvR1lC0RhS4766KuM=";
+    hash = "sha256-QwOe1EtV7O6AEHIsuRApe0LV/TIcgGQu1Hcy/nFsrg8=";
   };
 
   nativeBuildInputs = [

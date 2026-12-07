@@ -39,16 +39,15 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "xarray";
-  version = "2026.04.0";
+  version = "2026.09.0";
   pyproject = true;
   # Needed mainly for pytestFlags with spaces
-  __structuredAttrs = true;
 
   src = fetchFromGitHub {
     owner = "pydata";
     repo = "xarray";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-BsgL+Xo9fTMLLdz5AfScnKGuBa76cE85LuUzB4ZNLiY=";
+    hash = "sha256-CnYBZiebBkW+5AlsdQKWsCybwXyrPSokkn6tuiktCGg=";
   };
 
   postPatch = ''
@@ -127,6 +126,8 @@ buildPythonPackage (finalAttrs: {
   ];
 
   pythonImportsCheck = [ "xarray" ];
+
+  __darwinAllowLocalNetworking = true;
 
   meta = {
     changelog = "https://github.com/pydata/xarray/blob/${finalAttrs.src.tag}/doc/whats-new.rst";

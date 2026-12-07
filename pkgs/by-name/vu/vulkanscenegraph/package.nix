@@ -12,13 +12,13 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "vulkanscenegraph";
-  version = "1.1.15";
+  version = "1.1.18";
 
   src = fetchFromGitHub {
     owner = "vsg-dev";
     repo = "VulkanSceneGraph";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-+uSgBIjIm+N9nn31hVzEQTygIhDu4/FfhPLNJUG8XPU=";
+    hash = "sha256-Zz5vaibem2P3EFsZlFVpwFXuY2eFX7YZVYcgKCsbtYg=";
   };
 
   nativeBuildInputs = [

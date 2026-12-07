@@ -7,11 +7,11 @@
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "reflex-app";
-  version = "2.0";
+  version = "2.1";
 
   src = fetchurl {
     url = "https://stuntsoftware.com/download/reflex_${finalAttrs.version}.zip";
-    hash = "sha256-2CfNMs9zDFyFgrIAuh37bB3wPjDDrGsyyFY65n0CtIk=";
+    hash = "sha256-wzFkRXjFfjmiuCRMALT9oiWG6NZWQTQqbFZZO3Aoi/w=";
   };
 
   strictDeps = true;
@@ -34,7 +34,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     description = "Media key forwarder for Music and Spotify";
     homepage = "https://stuntsoftware.com/reflex/";
     license = lib.licenses.unfree;
-    maintainers = with lib.maintainers; [ iniw ];
+    maintainers = with lib.maintainers; [ wini ];
     platforms = lib.platforms.darwin;
     sourceProvenance = with lib.sourceTypes; [ binaryNativeCode ];
   };
